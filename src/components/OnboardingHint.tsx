@@ -25,34 +25,61 @@ export const OnboardingHint = () => {
       // Find all "Our Work" links
       const allLinks = document.querySelectorAll('nav a[href="/portfolio"]');
       
-      // Prioritize visible links (desktop menu is usually visible)
+      const isMobile = window.innerWidth < 768;
       let targetLink: Element | null = null;
       
-      for (const link of allLinks) {
-        const rect = link.getBoundingClientRect();
-        // Check if element is visible and in viewport
-        if (
-          rect.width > 0 &&
-          rect.height > 0 &&
-          rect.top >= 0 &&
-          rect.left >= 0 &&
-          rect.bottom <= window.innerHeight &&
-          rect.right <= window.innerWidth
-        ) {
-          targetLink = link;
-          break;
+      // On mobile, prioritize desktop menu link (which is always in DOM)
+      // On desktop, find visible link
+      if (isMobile) {
+        // For mobile, use the first link (desktop menu link) even if not visible
+        // This ensures the hint shows pointing to where the menu item would be
+        if (allLinks.length > 0) {
+          targetLink = allLinks[0];
+        }
+      } else {
+        // Desktop: find visible link
+        for (const link of allLinks) {
+          const rect = link.getBoundingClientRect();
+          // Check if element is visible and in viewport
+          if (
+            rect.width > 0 &&
+            rect.height > 0 &&
+            rect.top >= 0 &&
+            rect.left >= 0 &&
+            rect.bottom <= window.innerHeight &&
+            rect.right <= window.innerWidth
+          ) {
+            targetLink = link;
+            break;
+          }
         }
       }
 
-      // If no visible link found, use the first one (might be in mobile menu)
+      // Fallback: use first link if no target found
       if (!targetLink && allLinks.length > 0) {
         targetLink = allLinks[0];
       }
 
       if (targetLink) {
         const rect = targetLink.getBoundingClientRect();
-        // Only show if element has valid dimensions
-        if (rect.width > 0 && rect.height > 0) {
+        // For mobile, even if link is not visible (menu closed), we can still show hint
+        // by using the navbar position
+        if (isMobile && (rect.width === 0 || rect.height === 0)) {
+          // Mobile menu might be closed, use navbar position to estimate
+          const navbar = document.querySelector('nav');
+          if (navbar) {
+            const navRect = navbar.getBoundingClientRect();
+            // Estimate position of "Our Work" in mobile menu (usually 7th item)
+            setTargetPosition({
+              x: navRect.right - 40, // Right side where menu button usually is
+              y: navRect.top + navRect.height / 2,
+              width: 40,
+              height: navRect.height,
+            });
+            setShowHint(true);
+            return;
+          }
+        } else if (rect.width > 0 && rect.height > 0) {
           setTargetPosition({
             x: rect.left + rect.width / 2,
             y: rect.top + rect.height / 2,
@@ -95,9 +122,17 @@ export const OnboardingHint = () => {
     let tooltipY: number;
     
     if (isMobile) {
-      // Mobile: center horizontally, position below target
+      // Mobile: center horizontally, position below target (or above if near bottom)
       tooltipX = viewportWidth / 2;
-      tooltipY = Math.min(targetPosition.y + 100, viewportHeight - 200);
+      // Position tooltip below target, but adjust if too close to bottom
+      if (targetPosition.y + 150 > viewportHeight - 100) {
+        // Position above target if near bottom
+        tooltipY = Math.max(100, targetPosition.y - 120);
+      } else {
+        tooltipY = targetPosition.y + 100;
+      }
+      // Ensure tooltip doesn't go off screen
+      tooltipY = Math.max(100, Math.min(tooltipY, viewportHeight - 250));
     } else {
       // Desktop: position to the left of target, or right if too close to left edge
       if (targetPosition.x < 400) {
@@ -207,7 +242,7 @@ export const OnboardingHint = () => {
       }
     });
 
-    // Auto-hide after 1.5 seconds
+    // Auto-hide after 7 seconds
     const hideTimer = setTimeout(() => {
       const hideTl = gsap.timeline({
         onComplete: () => {
@@ -233,7 +268,7 @@ export const OnboardingHint = () => {
           },
           "-=0.2"
         );
-    }, 1500);
+    }, 7000);
 
     return () => {
       clearTimeout(hideTimer);
@@ -293,7 +328,8 @@ export const OnboardingHint = () => {
         ref={tooltipRef}
         className="absolute pointer-events-none"
         style={{
-          width: isMobile ? "280px" : "320px",
+          width: isMobile ? "min(280px, 90vw)" : "320px",
+          maxWidth: isMobile ? "90vw" : "320px",
           transform: "translate(-50%, -50%)",
         }}
       >
@@ -350,7 +386,7 @@ export const OnboardingHint = () => {
       <div
         className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/5 pointer-events-none"
         style={{
-          animation: "fade-in-out 1.5s ease-in-out",
+          animation: "fade-in-out 7s ease-in-out",
         }}
       />
 
