@@ -105,11 +105,11 @@ export const Footer = () => {
             </div>
             <div className="mt-4">
               <a
-                href="mailto:admarkdigitals@gmail.com"
+                href="mailto:admarkkagency@gmail.com"
                 className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2"
               >
                 <Mail className="w-4 h-4" />
-                <span>admarkdigitals@gmail.com</span>
+                <span>admarkkagency@gmail.com</span>
               </a>
             </div>
           </div>
