@@ -148,7 +148,7 @@ export const Footer = () => {
               </div>
               <div>
                 <p className="font-semibold text-foreground">Tejasvi Jois</p>
-                <p className="text-sm text-primary">Co-Founder</p>
+                <p className="text-sm text-primary">CEO</p>
                 <a
                   href="tel:9686658055"
                   className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 mt-1"

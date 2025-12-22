@@ -19,7 +19,7 @@ const teamMembers = [
   },
   {
     name: "Tejasvi Jois",
-    role: "Co-Founder",
+    role: "CEO",
     image: coFounderImage,
     phone: "9686658055",
     email: "tejasvijois@gmail.com",
