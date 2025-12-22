@@ -89,6 +89,33 @@ export const OurWork = () => {
           backgroundSize: "50px 50px",
         }}
       />
+
+      {/* Breathing scroll down popup */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+        <div 
+          className="bg-gradient-to-r from-primary/20 via-primary/30 to-primary/20 backdrop-blur-md border border-primary/50 rounded-full px-6 py-3 shadow-lg shadow-primary/20"
+          style={{
+            animation: "breathe 2s ease-in-out infinite",
+          }}
+        >
+          <p className="text-primary text-sm font-semibold uppercase tracking-wider whitespace-nowrap">
+            Scroll down for magic ✨
+          </p>
+        </div>
+      </div>
+
+      <style>{`
+        @keyframes breathe {
+          0%, 100% {
+            transform: scale(1);
+            opacity: 0.9;
+          }
+          50% {
+            transform: scale(1.05);
+            opacity: 1;
+          }
+        }
+      `}</style>
     </div>
   );
 };
